@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — AgendaSaude Admin</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="cabecalho" role="banner">
+    <span class="cabecalho-logo">AgendaSaude Admin</span>
+    <nav class="cabecalho-nav" aria-label="Menu administrativo">
+        <a href="/admin/dashboard.html" aria-current="page">Dashboard</a>
+        <a href="/admin/pacientes.html">Pacientes</a>
+        <a href="/admin/horarios.html">Agenda</a>
+        <a href="#" id="link-sair">Sair</a>
+    </nav>
+</header>
+
+<main class="conteudo-largo" id="conteudo-principal">
+
+    <div class="flex justify-between items-center flex-wrap gap-1 mb-3">
+        <h1>Dashboard</h1>
+        <span id="info-usuario" style="color:var(--texto-suave);font-size:0.95rem"></span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:2rem">
+        <div class="cartao texto-centro">
+            <div id="stat-pacientes" style="font-size:2.5rem;font-weight:700;color:var(--azul)">—</div>
+            <p style="font-size:0.9rem;margin-top:0.25rem">Pacientes</p>
+        </div>
+        <div class="cartao texto-centro">
+            <div id="stat-agendamentos" style="font-size:2.5rem;font-weight:700;color:var(--azul)">—</div>
+            <p style="font-size:0.9rem;margin-top:0.25rem">Agendamentos</p>
+        </div>
+        <div class="cartao texto-centro">
+            <div id="stat-hoje" style="font-size:2.5rem;font-weight:700;color:var(--azul)">—</div>
+            <p style="font-size:0.9rem;margin-top:0.25rem">Consultas hoje</p>
+        </div>
+        <div class="cartao texto-centro">
+            <div id="stat-feedbacks" style="font-size:2.5rem;font-weight:700;color:var(--azul)">—</div>
+            <p style="font-size:0.9rem;margin-top:0.25rem">Feedbacks</p>
+        </div>
+        <div class="cartao texto-centro">
+            <div id="stat-media" style="font-size:2.5rem;font-weight:700;color:var(--azul)">—</div>
+            <p style="font-size:0.9rem;margin-top:0.25rem">Média avaliação</p>
+        </div>
+    </div>
+
+    <div class="cartao mb-3">
+        <h2 class="mb-2">Consultas de hoje</h2>
+        <div id="tabela-hoje" class="tabela-container">
+            <p>Carregando...</p>
+        </div>
+    </div>
+
+    <div class="cartao" id="secao-feedbacks">
+        <div class="flex justify-between items-center mb-2">
+            <h2>Feedbacks recebidos</h2>
+        </div>
+        <div id="tabela-feedbacks" class="tabela-container">
+            <p>Carregando...</p>
+        </div>
+    </div>
+
+</main>
+
+<script src="/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const sessao = await verificarSessao('sistema');
+        if (!sessao) return;
+        document.getElementById('info-usuario').textContent = sessao.nome + ' (' + sessao.papel + ')';
+
+        if (sessao.papel === 'medico') {
+            document.getElementById('secao-feedbacks').style.display = 'none';
+        }
+
+        const [resDash, resFeed] = await Promise.all([
+            API.get('/dashboard.php'),
+            API.get('/feedback.php?acao=listar'),
+        ]);
+
+        if (resDash.ok) {
+            const d = resDash.dados;
+            document.getElementById('stat-pacientes').textContent    = d.total_pacientes;
+            document.getElementById('stat-agendamentos').textContent = d.total_agendamentos;
+            document.getElementById('stat-hoje').textContent         = d.agendamentos_hoje;
+            document.getElementById('stat-feedbacks').textContent    = d.total_feedbacks;
+            document.getElementById('stat-media').textContent        = d.media_avaliacao ?? '—';
+
+            const tabelaHoje = document.getElementById('tabela-hoje');
+            if (!d.proximos_hoje.length) {
+                tabelaHoje.innerHTML = '<p>Nenhuma consulta agendada para hoje.</p>';
+            } else {
+                let html = '<table><thead><tr><th>Hora</th><th>Paciente</th><th>Perfil</th><th>Especialidade</th><th>Médico</th><th>Protocolo</th></tr></thead><tbody>';
+                d.proximos_hoje.forEach(a => {
+                    const hora = a.data_hora.split(' ')[1].substring(0, 5);
+                    html += `<tr>
+                        <td>${hora}</td>
+                        <td>${a.paciente}</td>
+                        <td>${tagPerfil(a.perfil, false)}</td>
+                        <td>${a.especialidade}</td>
+                        <td>${a.medico}</td>
+                        <td><code>${a.protocolo}</code></td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                tabelaHoje.innerHTML = html;
+            }
+        }
+
+        const tabelaFeed = document.getElementById('tabela-feedbacks');
+        if (!resFeed.ok) {
+            tabelaFeed.innerHTML = '<p>Sem permissão para visualizar feedbacks.</p>';
+        } else if (!resFeed.dados.length) {
+            tabelaFeed.innerHTML = '<p>Nenhum feedback recebido ainda.</p>';
+        } else {
+            const estrelas = n => '&#9733;'.repeat(n) + '&#9734;'.repeat(5 - n);
+            let html = '<table><thead><tr><th>Data</th><th>Nome</th><th>Avaliação</th><th>Comentário</th></tr></thead><tbody>';
+            resFeed.dados.forEach(f => {
+                html += `<tr>
+                    <td style="white-space:nowrap">${formatarDataHora(f.created_at)}</td>
+                    <td>${f.nome || '<em>Anônimo</em>'}</td>
+                    <td style="color:#d97706">${estrelas(f.avaliacao)}</td>
+                    <td>${f.sugestao || '—'}</td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            tabelaFeed.innerHTML = html;
+        }
+    });
+
+    document.getElementById('link-sair').addEventListener('click', async e => {
+        e.preventDefault();
+        await API.post('/auth.php?acao=logout', {});
+        window.location.href = '/admin/index.html';
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trocar Senha — AgendaSaude</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="cabecalho" role="banner">
+    <a href="/index.html" class="cabecalho-logo">AgendaSaude</a>
+</header>
+
+<main class="conteudo" id="conteudo-principal">
+    <div class="cartao" style="max-width:460px;margin:2rem auto">
+        <h1>Criar nova senha</h1>
+        <p class="mt-1 mb-3">
+            Este é o seu primeiro acesso. Crie uma senha pessoal para continuar.
+            A senha deve ter no mínimo 8 caracteres.
+        </p>
+
+        <div id="alerta" role="alert" aria-live="assertive"></div>
+
+        <form id="form-senha" novalidate>
+            <div class="campo">
+                <label for="senha_atual">Senha provisória (recebida pelo WhatsApp)</label>
+                <input type="password" id="senha_atual" name="senha_atual"
+                       autocomplete="current-password"
+                       aria-required="true" required>
+            </div>
+
+            <div class="campo">
+                <label for="senha_nova">Nova senha</label>
+                <input type="password" id="senha_nova" name="senha_nova"
+                       autocomplete="new-password"
+                       minlength="8"
+                       aria-required="true" required>
+            </div>
+
+            <div class="campo">
+                <label for="senha_confirma">Confirmar nova senha</label>
+                <input type="password" id="senha_confirma" name="senha_confirma"
+                       autocomplete="new-password"
+                       aria-required="true" required>
+            </div>
+
+            <button type="submit" class="btn btn-primario btn-bloco btn-grande mt-2"
+                    id="btn-salvar">
+                Salvar e continuar
+            </button>
+        </form>
+    </div>
+</main>
+
+<button class="btn-audio" id="btn-audio" aria-label="Ativar leitura em voz alta">
+    Ouvir página
+</button>
+
+<script src="/js/speech.js"></script>
+<script src="/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const sessao = await verificarSessao('paciente');
+        if (!sessao) return;
+
+        document.getElementById('form-senha').addEventListener('submit', async e => {
+            e.preventDefault();
+            const alerta  = document.getElementById('alerta');
+            const btn     = document.getElementById('btn-salvar');
+            const nova    = document.getElementById('senha_nova').value;
+            const confirma= document.getElementById('senha_confirma').value;
+
+            limparAlerta(alerta);
+
+            if (nova !== confirma) {
+                exibirAlerta(alerta, 'As senhas não conferem.');
+                return;
+            }
+
+            btn.disabled = true;
+
+            const res = await API.post('/auth.php?acao=trocar-senha', {
+                senha_atual: document.getElementById('senha_atual').value,
+                senha_nova:  nova,
+            });
+
+            if (!res.ok) {
+                exibirAlerta(alerta, res.erro);
+                btn.disabled = false;
+                return;
+            }
+
+            window.location.href = '/agendar.html';
+        });
+    });
+</script>
+
+</body>
+</html>

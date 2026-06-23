@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso — AgendaSaude Administração</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="cabecalho" role="banner">
+    <span class="cabecalho-logo">AgendaSaude — Administração</span>
+</header>
+
+<main class="conteudo" id="conteudo-principal">
+    <div class="cartao" style="max-width:420px;margin:2rem auto">
+        <h1>Acesso restrito</h1>
+        <p class="mt-1 mb-3">Exclusivo para funcionários do posto de saúde.</p>
+
+        <div id="alerta" role="alert" aria-live="assertive"></div>
+
+        <form id="form-login" novalidate>
+            <div class="campo">
+                <label for="usuario">Usuario</label>
+                <input type="text" id="usuario" name="usuario"
+                       autocomplete="username"
+                       aria-required="true" required>
+            </div>
+            <div class="campo">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" name="senha"
+                       autocomplete="current-password"
+                       aria-required="true" required>
+            </div>
+            <button type="submit" class="btn btn-primario btn-bloco btn-grande mt-2"
+                    id="btn-entrar">
+                Entrar
+            </button>
+        </form>
+
+        <p class="texto-centro mt-3" style="font-size:0.9rem">
+            <a href="/index.html">Voltar ao site do paciente</a>
+        </p>
+    </div>
+</main>
+
+<script src="/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        // Redireciona se ja tem sessao
+        const res = await API.get('/auth.php?acao=sessao');
+        if (res.ok && res.dados.tipo === 'sistema') {
+            window.location.href = '/admin/dashboard.html';
+        }
+
+        document.getElementById('form-login').addEventListener('submit', async e => {
+            e.preventDefault();
+            const alerta = document.getElementById('alerta');
+            const btn    = document.getElementById('btn-entrar');
+            limparAlerta(alerta);
+            btn.disabled = true;
+
+            const res = await API.post('/auth.php?acao=login-sistema', {
+                usuario: document.getElementById('usuario').value,
+                senha:   document.getElementById('senha').value,
+            });
+
+            if (!res.ok) {
+                exibirAlerta(alerta, res.erro);
+                btn.disabled = false;
+                return;
+            }
+
+            window.location.href = '/admin/dashboard.html';
+        });
+    });
+</script>
+
+</body>
+</html>

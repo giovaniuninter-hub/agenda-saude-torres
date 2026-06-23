@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback — AgendaSaude</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="cabecalho" role="banner">
+    <a href="/index.html" class="cabecalho-logo">AgendaSaude</a>
+    <nav class="cabecalho-nav" aria-label="Menu principal">
+        <a href="/index.html">Início</a>
+        <a href="/guia.html">Como Usar</a>
+        <a href="/feedback.html" aria-current="page">Feedback</a>
+    </nav>
+</header>
+
+<main class="conteudo" id="conteudo-principal">
+    <div class="cartao" style="max-width:560px;margin:2rem auto">
+
+        <h1>Sua opinião</h1>
+        <p class="mt-1 mb-3">
+            O que você achou do sistema AgendaSaude?
+            Ele seria útil no posto de saúde do seu bairro?
+        </p>
+
+        <div id="alerta" role="alert" aria-live="assertive"></div>
+
+        <form id="form-feedback" novalidate>
+            <div class="campo">
+                <label for="nome">Seu nome <span style="font-weight:400;color:var(--texto-suave)">(opcional)</span></label>
+                <input type="text" id="nome" name="nome"
+                       placeholder="Como prefere ser chamado"
+                       autocomplete="name">
+            </div>
+
+            <fieldset style="border:none;margin-bottom:1.25rem">
+                <legend style="font-weight:600;font-size:0.95rem;margin-bottom:0.5rem">
+                    Avaliação <span style="color:var(--erro)">*</span>
+                </legend>
+                <div class="estrelas" role="radiogroup" aria-label="Avaliação de 1 a 5 estrelas">
+                    <input type="radio" id="e5" name="avaliacao" value="5" required>
+                    <label for="e5" aria-label="5 estrelas">&#9733;</label>
+                    <input type="radio" id="e4" name="avaliacao" value="4">
+                    <label for="e4" aria-label="4 estrelas">&#9733;</label>
+                    <input type="radio" id="e3" name="avaliacao" value="3">
+                    <label for="e3" aria-label="3 estrelas">&#9733;</label>
+                    <input type="radio" id="e2" name="avaliacao" value="2">
+                    <label for="e2" aria-label="2 estrelas">&#9733;</label>
+                    <input type="radio" id="e1" name="avaliacao" value="1">
+                    <label for="e1" aria-label="1 estrela">&#9733;</label>
+                </div>
+            </fieldset>
+
+            <div class="campo">
+                <label for="sugestao">Comentário ou sugestão <span style="font-weight:400;color:var(--texto-suave)">(opcional)</span></label>
+                <textarea id="sugestao" name="sugestao"
+                          placeholder="Conte o que achou, o que poderia melhorar..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primario btn-bloco btn-grande mt-2"
+                    id="btn-enviar">
+                Enviar opinião
+            </button>
+        </form>
+
+    </div>
+</main>
+
+<button class="btn-audio" id="btn-audio" aria-label="Ativar leitura em voz alta">
+    Ouvir página
+</button>
+
+<script src="/js/speech.js"></script>
+<script src="/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('form-feedback').addEventListener('submit', async e => {
+            e.preventDefault();
+            const alerta = document.getElementById('alerta');
+            const btn    = document.getElementById('btn-enviar');
+            limparAlerta(alerta);
+
+            const avaliacao = document.querySelector('input[name="avaliacao"]:checked')?.value;
+            if (!avaliacao) {
+                exibirAlerta(alerta, 'Selecione uma avaliação de 1 a 5 estrelas.');
+                return;
+            }
+
+            btn.disabled = true;
+
+            const res = await API.post('/feedback.php?acao=enviar', {
+                nome:      document.getElementById('nome').value,
+                avaliacao: parseInt(avaliacao),
+                sugestao:  document.getElementById('sugestao').value,
+            });
+
+            if (!res.ok) {
+                exibirAlerta(alerta, res.erro);
+                btn.disabled = false;
+                return;
+            }
+
+            document.getElementById('form-feedback').style.display = 'none';
+            exibirAlerta(alerta, 'Obrigado pelo seu feedback! Sua opinião é muito importante.', 'sucesso');
+        });
+    });
+</script>
+
+</body>
+</html>

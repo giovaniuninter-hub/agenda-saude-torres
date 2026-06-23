@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar — AgendaSaude</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="cabecalho" role="banner">
+    <a href="/index.html" class="cabecalho-logo">AgendaSaude</a>
+    <nav class="cabecalho-nav" aria-label="Menu principal">
+        <a href="/index.html">Início</a>
+        <a href="/guia.html">Como Usar</a>
+        <a href="/feedback.html">Feedback</a>
+    </nav>
+</header>
+
+<main class="conteudo" id="conteudo-principal">
+    <div class="cartao" style="max-width:460px;margin:2rem auto">
+        <h1>Entrar</h1>
+        <p class="mt-1 mb-3">Informe seu CPF, data de nascimento e senha para acessar o sistema.</p>
+
+        <div id="alerta-login" role="alert" aria-live="assertive"></div>
+
+        <form id="form-login" novalidate>
+            <div class="campo">
+                <label for="cpf">CPF</label>
+                <input type="text" id="cpf" name="cpf"
+                       inputmode="numeric"
+                       placeholder="000.000.000-00"
+                       maxlength="14"
+                       autocomplete="username"
+                       aria-required="true"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label for="data_nascimento">Data de nascimento</label>
+                <input type="date" id="data_nascimento" name="data_nascimento"
+                       aria-required="true"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" name="senha"
+                       autocomplete="current-password"
+                       aria-required="true"
+                       required>
+            </div>
+
+            <button type="submit" class="btn btn-primario btn-bloco btn-grande mt-2"
+                    id="btn-entrar">
+                Entrar
+            </button>
+        </form>
+
+        <p class="texto-centro mt-3" style="font-size:0.9rem">
+            Não possui acesso? Procure a recepção do posto para ser cadastrado.
+        </p>
+    </div>
+</main>
+
+<button class="btn-audio" id="btn-audio" aria-label="Ativar leitura em voz alta">
+    Ouvir página
+</button>
+
+<script src="/js/speech.js"></script>
+<script src="/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        mascaraCPF(document.getElementById('cpf'));
+
+        document.getElementById('form-login').addEventListener('submit', async e => {
+            e.preventDefault();
+            const alerta = document.getElementById('alerta-login');
+            const btn    = document.getElementById('btn-entrar');
+            limparAlerta(alerta);
+            btn.disabled = true;
+
+            const res = await API.post('/auth.php?acao=login-paciente', {
+                cpf:             document.getElementById('cpf').value,
+                data_nascimento: document.getElementById('data_nascimento').value,
+                senha:           document.getElementById('senha').value,
+            });
+
+            if (!res.ok) {
+                exibirAlerta(alerta, res.erro);
+                btn.disabled = false;
+                return;
+            }
+
+            window.location.href = res.dados.primeiro_acesso
+                ? '/trocar-senha.html'
+                : '/agendar.html';
+        });
+    });
+</script>
+
+</body>
+</html>

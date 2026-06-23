@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Agendamento — AgendaSaude</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="cabecalho" role="banner">
+    <a href="/index.html" class="cabecalho-logo">AgendaSaude</a>
+    <nav class="cabecalho-nav" aria-label="Menu principal">
+        <a href="/agendar.html">Agendar</a>
+        <a href="/meu-agendamento.html" aria-current="page">Meu Agendamento</a>
+        <a href="/guia.html">Como Usar</a>
+        <a href="#" id="link-sair">Sair</a>
+    </nav>
+</header>
+
+<main class="conteudo" id="conteudo-principal">
+
+    <h1>Meu Agendamento</h1>
+
+    <div id="alerta-novo" role="alert" aria-live="assertive"></div>
+    <div id="alerta-cancelar" role="alert" aria-live="assertive"></div>
+
+    <div id="lista-agendamentos" aria-live="polite">
+        <p class="mt-2">Carregando...</p>
+    </div>
+
+</main>
+
+<button class="btn-audio" id="btn-audio" aria-label="Ativar leitura em voz alta">
+    Ouvir página
+</button>
+
+<script src="/js/speech.js"></script>
+<script src="/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const sessao = await verificarSessao('paciente');
+        if (!sessao) return;
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('novo') === '1') {
+            const protocolo = params.get('protocolo') || '';
+            exibirAlerta(
+                document.getElementById('alerta-novo'),
+                `Consulta agendada com sucesso! Protocolo: <strong>${protocolo}</strong>`,
+                'sucesso'
+            );
+            history.replaceState({}, '', '/meu-agendamento.html');
+        }
+
+        await carregarAgendamentos();
+    });
+
+    async function carregarAgendamentos() {
+        const container = document.getElementById('lista-agendamentos');
+        const res = await API.get('/agendamentos.php?acao=meu');
+
+        if (!res.ok) {
+            container.innerHTML = `<p class="alerta alerta-erro">${res.erro}</p>`;
+            return;
+        }
+
+        if (!res.dados.length) {
+            container.innerHTML = `
+                <div class="cartao mt-2 texto-centro">
+                    <p>Você ainda não possui agendamentos.</p>
+                    <a href="/agendar.html" class="btn btn-primario mt-2">Agendar consulta</a>
+                </div>`;
+            return;
+        }
+
+        const agora    = new Date();
+        let html       = '';
+
+        res.dados.forEach(a => {
+            const futuro   = new Date(a.data_hora) > agora;
+            const confirmado = a.status === 'confirmado';
+            const tagStatus  = confirmado
+                ? '<span class="tag tag-confirmado">Confirmado</span>'
+                : '<span class="tag tag-cancelado">Cancelado</span>';
+
+            html += `
+                <div class="cartao mt-2">
+                    <div class="flex justify-between items-center flex-wrap gap-1">
+                        <div>
+                            <h2>${a.especialidade}</h2>
+                            <p>Dr(a). ${a.medico}</p>
+                        </div>
+                        ${tagStatus}
+                    </div>
+                    <div class="mt-2" style="font-size:1.1rem;font-weight:600">
+                        ${formatarDataHora(a.data_hora)}
+                    </div>
+                    <p class="mt-1" style="font-size:0.9rem;color:var(--texto-suave)">
+                        Protocolo: <strong>${a.protocolo}</strong>
+                    </p>
+                    ${confirmado && futuro ? `
+                    <button class="btn btn-perigo mt-2"
+                            onclick="cancelar('${a.protocolo}')"
+                            aria-label="Cancelar agendamento ${a.protocolo}">
+                        Cancelar Consulta
+                    </button>` : ''}
+                </div>`;
+        });
+
+        container.innerHTML = html;
+    }
+
+    async function cancelar(protocolo) {
+        if (!confirm('Deseja cancelar esta consulta?')) return;
+
+        const alerta = document.getElementById('alerta-cancelar');
+        const res    = await API.put('/agendamentos.php?acao=cancelar', { protocolo });
+
+        if (!res.ok) {
+            exibirAlerta(alerta, res.erro);
+            return;
+        }
+
+        exibirAlerta(alerta, 'Consulta cancelada com sucesso.', 'sucesso');
+        await carregarAgendamentos();
+    }
+
+    document.getElementById('link-sair').addEventListener('click', async e => {
+        e.preventDefault();
+        await API.post('/auth.php?acao=logout', {});
+        window.location.href = '/login.html';
+    });
+</script>
+
+</body>
+</html>

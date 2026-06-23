@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacientes — AgendaSaude Admin</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="cabecalho" role="banner">
+    <span class="cabecalho-logo">AgendaSaude Admin</span>
+    <nav class="cabecalho-nav" aria-label="Menu administrativo">
+        <a href="/admin/dashboard.html">Dashboard</a>
+        <a href="/admin/pacientes.html" aria-current="page">Pacientes</a>
+        <a href="/admin/horarios.html">Agenda</a>
+        <a href="#" id="link-sair">Sair</a>
+    </nav>
+</header>
+
+<main class="conteudo-largo" id="conteudo-principal">
+
+    <div class="flex justify-between items-center flex-wrap gap-1 mb-3">
+        <h1>Pacientes</h1>
+        <button class="btn btn-primario" onclick="abrirFormulario()" aria-label="Cadastrar novo paciente">
+            Novo paciente
+        </button>
+    </div>
+
+    <div class="cartao mb-3">
+        <div class="campo" style="margin-bottom:0">
+            <label for="busca">Buscar por nome ou CPF</label>
+            <input type="search" id="busca" placeholder="Digite ao menos 2 caracteres..."
+                   aria-label="Buscar paciente por nome ou CPF">
+        </div>
+    </div>
+
+    <div id="alerta-lista" role="alert" aria-live="assertive"></div>
+
+    <div class="cartao">
+        <div id="tabela-pacientes" class="tabela-container">
+            <p>Carregando...</p>
+        </div>
+    </div>
+
+    <!-- Modal cadastro/edicao -->
+    <div id="modal-paciente" class="oculto" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem">
+        <div class="cartao" style="width:100%;max-width:580px;max-height:90vh;overflow-y:auto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+            <div class="flex justify-between items-center mb-3">
+                <h2 id="titulo-modal">Novo paciente</h2>
+                <button class="btn btn-secundario" onclick="fecharFormulario()" style="min-height:36px;padding:0.4rem 0.9rem">
+                    Fechar
+                </button>
+            </div>
+
+            <div id="alerta-modal" role="alert" aria-live="assertive"></div>
+            <div id="bloco-credenciais" class="oculto alerta alerta-sucesso mb-2"></div>
+
+            <form id="form-paciente" novalidate>
+                <input type="hidden" id="pac-id">
+
+                <div class="campo-linha">
+                    <div class="campo">
+                        <label for="pac-nome">Nome completo <span style="color:var(--erro)">*</span></label>
+                        <input type="text" id="pac-nome" autocomplete="off" required>
+                    </div>
+                    <div class="campo">
+                        <label for="pac-cpf">CPF <span style="color:var(--erro)">*</span></label>
+                        <input type="text" id="pac-cpf" inputmode="numeric" maxlength="14" required>
+                    </div>
+                </div>
+
+                <div class="campo-linha">
+                    <div class="campo">
+                        <label for="pac-nascimento">Data de nascimento <span style="color:var(--erro)">*</span></label>
+                        <input type="date" id="pac-nascimento" required>
+                    </div>
+                    <div class="campo">
+                        <label for="pac-telefone">Telefone (WhatsApp) <span style="color:var(--erro)">*</span></label>
+                        <input type="tel" id="pac-telefone" inputmode="numeric" maxlength="15" required>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="pac-perfil">Perfil de prioridade</label>
+                    <select id="pac-perfil">
+                        <option value="geral">Público Geral</option>
+                        <option value="idoso">Idoso (60+)</option>
+                        <option value="deficiente">Pessoa com Deficiência</option>
+                        <option value="gestante">Gestante</option>
+                    </select>
+                </div>
+
+                <h3 class="mb-1 mt-2">Responsável (opcional)</h3>
+                <div class="campo-linha">
+                    <div class="campo">
+                        <label for="pac-resp-nome">Nome do responsável</label>
+                        <input type="text" id="pac-resp-nome" autocomplete="off">
+                    </div>
+                    <div class="campo">
+                        <label for="pac-parentesco">Grau de parentesco</label>
+                        <select id="pac-parentesco">
+                            <option value="">Nenhum</option>
+                            <option value="filho">Filho(a)</option>
+                            <option value="conjuge">Cônjuge</option>
+                            <option value="cuidador">Cuidador(a)</option>
+                            <option value="outro">Outro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="pac-resp-tel">Telefone do responsável</label>
+                    <input type="tel" id="pac-resp-tel" inputmode="numeric" maxlength="15">
+                </div>
+
+                <div class="flex gap-1 mt-3 flex-wrap">
+                    <button type="submit" class="btn btn-primario" id="btn-salvar-pac">
+                        Salvar
+                    </button>
+                    <button type="button" class="btn btn-secundario" onclick="fecharFormulario()">
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn btn-whatsapp oculto" id="btn-whatsapp"
+                            aria-label="Enviar credenciais pelo WhatsApp">
+                        Enviar pelo WhatsApp
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal historico/prioridade medica -->
+    <div id="modal-historico" class="oculto" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem">
+        <div class="cartao" style="width:100%;max-width:680px;max-height:90vh;overflow-y:auto" role="dialog" aria-modal="true" aria-labelledby="titulo-historico">
+            <div class="flex justify-between items-center mb-2">
+                <h2 id="titulo-historico">Histórico</h2>
+                <button class="btn btn-secundario" onclick="fecharHistorico()" style="min-height:36px;padding:0.4rem 0.9rem">Fechar</button>
+            </div>
+            <div id="conteudo-historico"></div>
+        </div>
+    </div>
+
+</main>
+
+<script src="/js/main.js"></script>
+<script>
+    let sessaoPapel = '';
+    let credenciaisCache = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const sessao = await verificarSessao('sistema');
+        if (!sessao) return;
+        sessaoPapel = sessao.papel;
+
+        mascaraCPF(document.getElementById('pac-cpf'));
+        mascaraTelefone(document.getElementById('pac-telefone'));
+        mascaraTelefone(document.getElementById('pac-resp-tel'));
+
+        await carregarPacientes();
+
+        let timer;
+        document.getElementById('busca').addEventListener('input', e => {
+            clearTimeout(timer);
+            timer = setTimeout(() => buscarPacientes(e.target.value.trim()), 300);
+        });
+
+        document.getElementById('form-paciente').addEventListener('submit', salvarPaciente);
+    });
+
+    async function carregarPacientes() {
+        const res = await API.get('/pacientes.php?acao=listar');
+        if (!res.ok) { exibirAlerta(document.getElementById('alerta-lista'), res.erro); return; }
+        renderizarTabela(res.dados);
+    }
+
+    async function buscarPacientes(termo) {
+        if (!termo || termo.length < 2) { await carregarPacientes(); return; }
+        const res = await API.get('/pacientes.php?acao=buscar&q=' + encodeURIComponent(termo));
+        if (res.ok) renderizarTabela(res.dados);
+    }
+
+    function renderizarTabela(pacientes) {
+        const el = document.getElementById('tabela-pacientes');
+        if (!pacientes.length) { el.innerHTML = '<p>Nenhum paciente encontrado.</p>'; return; }
+
+        let html = '<table><thead><tr><th>Nome</th><th>CPF</th><th>Telefone</th><th>Perfil</th><th>Ações</th></tr></thead><tbody>';
+        pacientes.forEach(p => {
+            html += `<tr>
+                <td>${p.nome}${!p.ativo ? ' <span class="tag tag-cancelado">Inativo</span>' : ''}</td>
+                <td>${formatarCPF(p.cpf)}</td>
+                <td>${formatarTelefone(p.telefone)}</td>
+                <td>${tagPerfil(p.perfil, p.prioridade_medica)}</td>
+                <td style="white-space:nowrap">
+                    <button class="btn btn-secundario" style="min-height:34px;padding:0.3rem 0.7rem;font-size:0.85rem"
+                            onclick="editarPaciente(${JSON.stringify(p).replace(/"/g, '&quot;')})"
+                            aria-label="Editar ${p.nome}">Editar</button>
+                    <button class="btn btn-secundario" style="min-height:34px;padding:0.3rem 0.7rem;font-size:0.85rem;margin-left:0.35rem"
+                            onclick="verHistorico(${p.id},'${p.nome}')"
+                            aria-label="Ver histórico de ${p.nome}">Histórico</button>
+                </td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        el.innerHTML = html;
+    }
+
+    function abrirFormulario(titulo = 'Novo paciente') {
+        document.getElementById('titulo-modal').textContent = titulo;
+        document.getElementById('pac-id').value             = '';
+        document.getElementById('form-paciente').reset();
+        document.getElementById('bloco-credenciais').classList.add('oculto');
+        document.getElementById('btn-whatsapp').classList.add('oculto');
+        limparAlerta(document.getElementById('alerta-modal'));
+        document.getElementById('pac-cpf').disabled = false;
+        document.getElementById('modal-paciente').classList.remove('oculto');
+        document.getElementById('pac-nome').focus();
+        credenciaisCache = null;
+    }
+
+    function fecharFormulario() {
+        document.getElementById('modal-paciente').classList.add('oculto');
+    }
+
+    function editarPaciente(p) {
+        abrirFormulario('Editar paciente');
+        document.getElementById('pac-id').value         = p.id;
+        document.getElementById('pac-nome').value       = p.nome;
+        document.getElementById('pac-cpf').value        = formatarCPF(p.cpf);
+        document.getElementById('pac-cpf').disabled     = true;
+        document.getElementById('pac-nascimento').value = p.data_nascimento;
+        document.getElementById('pac-telefone').value   = formatarTelefone(p.telefone);
+        document.getElementById('pac-perfil').value     = p.perfil;
+        document.getElementById('pac-resp-nome').value  = p.responsavel_nome || '';
+        document.getElementById('pac-parentesco').value = p.grau_parentesco  || '';
+        document.getElementById('pac-resp-tel').value   = p.responsavel_telefone ? formatarTelefone(p.responsavel_telefone) : '';
+    }
+
+    async function salvarPaciente(e) {
+        e.preventDefault();
+        const alerta = document.getElementById('alerta-modal');
+        const btn    = document.getElementById('btn-salvar-pac');
+        limparAlerta(alerta);
+        btn.disabled = true;
+
+        const id     = document.getElementById('pac-id').value;
+        const corpo  = {
+            id:                    id ? parseInt(id) : undefined,
+            nome:                  document.getElementById('pac-nome').value,
+            cpf:                   document.getElementById('pac-cpf').value,
+            data_nascimento:       document.getElementById('pac-nascimento').value,
+            telefone:              document.getElementById('pac-telefone').value,
+            perfil:                document.getElementById('pac-perfil').value,
+            responsavel_nome:      document.getElementById('pac-resp-nome').value,
+            grau_parentesco:       document.getElementById('pac-parentesco').value,
+            responsavel_telefone:  document.getElementById('pac-resp-tel').value,
+        };
+
+        const res = id
+            ? await API.put('/pacientes.php?acao=editar', corpo)
+            : await API.post('/pacientes.php?acao=criar', corpo);
+
+        btn.disabled = false;
+
+        if (!res.ok) { exibirAlerta(alerta, res.erro); return; }
+
+        if (id) {
+            exibirAlerta(alerta, 'Dados atualizados com sucesso.', 'sucesso');
+        } else if (res.dados?.senha_provisoria) {
+            credenciaisCache = { cpf: corpo.cpf, senha: res.dados.senha_provisoria, telefone: corpo.telefone, nome: corpo.nome };
+            const bloco = document.getElementById('bloco-credenciais');
+            bloco.innerHTML = `Paciente cadastrado.<br>
+                <strong>CPF:</strong> ${formatarCPF(corpo.cpf)}<br>
+                <strong>Senha provisória:</strong> ${res.dados.senha_provisoria}`;
+            bloco.classList.remove('oculto');
+            document.getElementById('btn-whatsapp').classList.remove('oculto');
+        }
+
+        await carregarPacientes();
+    }
+
+    document.getElementById('btn-whatsapp').addEventListener('click', () => {
+        if (!credenciaisCache) return;
+        const msg = `Olá ${credenciaisCache.nome}! Seu acesso ao AgendaSaúde foi criado.\nCPF: ${credenciaisCache.cpf}\nSenha provisória: ${credenciaisCache.senha}\nAcesse: ${window.location.origin}/login.html\nNo primeiro acesso você deverá criar uma nova senha.`;
+        window.open(linkWhatsApp(credenciaisCache.telefone, msg), '_blank');
+    });
+
+    async function verHistorico(id, nome) {
+        document.getElementById('titulo-historico').textContent = 'Histórico — ' + nome;
+        document.getElementById('conteudo-historico').innerHTML = '<p>Carregando...</p>';
+        document.getElementById('modal-historico').classList.remove('oculto');
+
+        const res = await API.get('/pacientes.php?acao=historico&id=' + id);
+        if (!res.ok) {
+            document.getElementById('conteudo-historico').innerHTML = `<p class="alerta alerta-erro">${res.erro}</p>`;
+            return;
+        }
+
+        const { agendamentos, prioridade_log } = res.dados;
+        let html = '<h3 class="mb-1">Consultas</h3>';
+
+        if (!agendamentos.length) {
+            html += '<p class="mb-3">Nenhuma consulta registrada.</p>';
+        } else {
+            html += '<div class="tabela-container mb-3"><table><thead><tr><th>Data</th><th>Especialidade</th><th>Médico</th><th>Protocolo</th><th>Status</th></tr></thead><tbody>';
+            agendamentos.forEach(a => {
+                html += `<tr><td>${formatarDataHora(a.data_hora)}</td><td>${a.especialidade}</td><td>${a.medico}</td><td><code>${a.protocolo}</code></td><td><span class="tag tag-${a.status}">${a.status}</span></td></tr>`;
+            });
+            html += '</tbody></table></div>';
+        }
+
+        if (sessaoPapel === 'medico' || sessaoPapel === 'admin') {
+            html += `<h3 class="mb-1">Definir prioridade médica</h3>
+                <div id="alerta-prio" role="alert" aria-live="assertive"></div>
+                <form id="form-prio" style="display:flex;flex-direction:column;gap:0.75rem">
+                    <div class="campo" style="margin-bottom:0">
+                        <label for="prio-ativo">
+                            <input type="checkbox" id="prio-ativo" style="width:auto;margin-right:0.4rem">
+                            Paciente com prioridade médica
+                        </label>
+                    </div>
+                    <div class="campo" style="margin-bottom:0">
+                        <label for="prio-motivo">Motivo clínico (obrigatório)</label>
+                        <textarea id="prio-motivo" rows="2" placeholder="Ex: Doença crônica, pós-cirúrgico..."></textarea>
+                    </div>
+                    <button type="button" class="btn btn-primario" style="align-self:flex-start"
+                            onclick="salvarPrioridade(${id})">
+                        Salvar prioridade
+                    </button>
+                </form>`;
+
+            if (prioridade_log.length) {
+                html += '<h3 class="mt-3 mb-1">Histórico de prioridade</h3><div class="tabela-container"><table><thead><tr><th>Data</th><th>Médico</th><th>Alteração</th><th>Motivo</th></tr></thead><tbody>';
+                prioridade_log.forEach(l => {
+                    const de = l.prioridade_anterior ? 'Sim' : 'Não';
+                    const para = l.prioridade_nova ? 'Sim' : 'Não';
+                    html += `<tr><td>${formatarDataHora(l.created_at)}</td><td>${l.medico}</td><td>${de} &rarr; ${para}</td><td>${l.motivo}</td></tr>`;
+                });
+                html += '</tbody></table></div>';
+            }
+        }
+
+        document.getElementById('conteudo-historico').innerHTML = html;
+    }
+
+    async function salvarPrioridade(pacienteId) {
+        const alerta = document.getElementById('alerta-prio');
+        const motivo = document.getElementById('prio-motivo').value.trim();
+        const ativo  = document.getElementById('prio-ativo').checked;
+        limparAlerta(alerta);
+
+        const res = await API.put('/pacientes.php?acao=prioridade', {
+            paciente_id:      pacienteId,
+            prioridade_medica: ativo,
+            motivo,
+        });
+
+        if (!res.ok) { exibirAlerta(alerta, res.erro); return; }
+        exibirAlerta(alerta, 'Prioridade atualizada.', 'sucesso');
+        await carregarPacientes();
+    }
+
+    function fecharHistorico() {
+        document.getElementById('modal-historico').classList.add('oculto');
+    }
+
+    document.getElementById('link-sair').addEventListener('click', async e => {
+        e.preventDefault();
+        await API.post('/auth.php?acao=logout', {});
+        window.location.href = '/admin/index.html';
+    });
+</script>
+
+</body>
+</html>

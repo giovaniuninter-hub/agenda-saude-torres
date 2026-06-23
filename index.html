@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgendaSaude — Posto de Saúde Bairro São Francisco</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <header class="cabecalho" role="banner">
+        <span class="cabecalho-logo">AgendaSaude</span>
+        <nav class="cabecalho-nav" aria-label="Menu principal">
+            <a href="/index.html" aria-current="page">Início</a>
+            <a href="/agendar.html">Agendar</a>
+            <a href="/meu-agendamento.html">Meu Agendamento</a>
+            <a href="/guia.html">Como Usar</a>
+            <a href="/feedback.html">Feedback</a>
+            <a href="/login.html">Entrar</a>
+        </nav>
+    </header>
+
+    <main class="conteudo" id="conteudo-principal">
+
+        <div class="cartao texto-centro mt-3">
+            <h1>Posto de Saúde<br>Bairro São Francisco</h1>
+            <p class="mt-2" style="font-size:1.1rem">
+                Agende sua consulta de forma simples, rápida e sem sair de casa.
+            </p>
+            <div class="flex justify-between flex-wrap gap-1 mt-3" style="justify-content:center;gap:1rem">
+                <a href="/login.html" class="btn btn-primario btn-grande" aria-label="Entrar para agendar uma consulta">
+                    Agendar Consulta
+                </a>
+                <a href="/guia.html" class="btn btn-secundario btn-grande" aria-label="Ver guia de como usar o sistema">
+                    Como Usar
+                </a>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:1.5rem">
+            <div class="cartao texto-centro">
+                <div style="font-size:2.5rem;margin-bottom:0.5rem" aria-hidden="true">&#128197;</div>
+                <h2>Agendar Consulta</h2>
+                <p class="mt-1">Escolha o médico, especialidade e horário disponível.</p>
+            </div>
+            <div class="cartao texto-centro">
+                <div style="font-size:2.5rem;margin-bottom:0.5rem" aria-hidden="true">&#128203;</div>
+                <h2>Meu Agendamento</h2>
+                <p class="mt-1">Consulte seu protocolo e cancele se precisar.</p>
+            </div>
+            <div class="cartao texto-centro">
+                <div style="font-size:2.5rem;margin-bottom:0.5rem" aria-hidden="true">&#128266;</div>
+                <h2>Leitura em Voz Alta</h2>
+                <p class="mt-1">Toque no botão abaixo para ouvir o conteúdo desta página.</p>
+            </div>
+        </div>
+
+        <div class="cartao mt-3">
+            <h2>Acesso rápido via QR Code</h2>
+            <p class="mt-1">
+                Escaneie o código abaixo com a câmera do celular para acessar o sistema diretamente.
+                Imprima e fixe este código no posto de saúde.
+            </p>
+            <div class="qr-container mt-2">
+                <div id="qr-code" aria-label="QR Code de acesso ao sistema"></div>
+                <button class="btn btn-secundario mt-2" onclick="imprimirQR()" aria-label="Imprimir QR Code">
+                    Imprimir QR Code
+                </button>
+            </div>
+        </div>
+
+        <div class="cartao mt-3">
+            <h2>Atendimento prioritário</h2>
+            <p class="mt-1">
+                Idosos, pessoas com deficiência, gestantes e pacientes com indicação médica
+                têm acesso preferencial aos horários disponíveis.
+            </p>
+            <p class="mt-1">Informe seu perfil ao ser cadastrado na recepção do posto.</p>
+        </div>
+
+    </main>
+
+    <button class="btn-audio" id="btn-audio" aria-label="Ativar leitura em voz alta">
+        Ouvir página
+    </button>
+
+    <script src="/js/qrcode.min.js"></script>
+    <script src="/js/speech.js"></script>
+    <script src="/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const url = window.location.origin;
+            new QRCode(document.getElementById('qr-code'), {
+                text: url,
+                width: 180,
+                height: 180,
+                colorDark: '#1a4f8a',
+                colorLight: '#ffffff',
+            });
+        });
+
+        function imprimirQR() {
+            const qr = document.getElementById('qr-code').innerHTML;
+            const w = window.open('', '_blank');
+            w.document.write(`
+            <html><head><title>QR Code AgendaSaude</title>
+            <style>body{display:flex;flex-direction:column;align-items:center;font-family:system-ui;padding:2rem}
+            h1{font-size:1.2rem;margin-bottom:1rem}</style></head>
+            <body><h1>AgendaSaude — Posto Bairro São Francisco</h1>${qr}
+            <p style="margin-top:1rem;font-size:0.9rem">${window.location.origin}</p>
+            <script>window.onload=()=>window.print()<\/script></body></html>`);
+            w.document.close();
+        }
+    </script>
+
+</body>
+
+</html>

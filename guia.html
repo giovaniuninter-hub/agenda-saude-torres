@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Como Usar — AgendaSaude</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <header class="cabecalho" role="banner">
+        <a href="/index.html" class="cabecalho-logo">AgendaSaude</a>
+        <nav class="cabecalho-nav" aria-label="Menu principal">
+            <a href="/index.html">Início</a>
+            <a href="/agendar.html">Agendar</a>
+            <a href="/guia.html" aria-current="page">Como Usar</a>
+            <a href="/feedback.html">Feedback</a>
+        </nav>
+    </header>
+
+    <main class="conteudo" id="conteudo-principal">
+
+        <h1>Como usar o AgendaSaude</h1>
+        <p class="mt-1 mb-3">Siga os passos abaixo para agendar sua consulta sem complicações.</p>
+
+        <div class="cartao mt-2">
+            <div style="display:flex;gap:1.25rem;align-items:flex-start">
+                <div style="font-size:2.5rem;line-height:1;flex-shrink:0" aria-hidden="true">1</div>
+                <div>
+                    <h2>Cadastro no posto</h2>
+                    <p class="mt-1">
+                        Vá até a recepção do Posto de Saúde do Bairro São Francisco.
+                        A recepcionista vai cadastrar seu nome, CPF, data de nascimento e telefone.
+                        Você receberá sua senha pelo WhatsApp.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cartao mt-2">
+            <div style="display:flex;gap:1.25rem;align-items:flex-start">
+                <div style="font-size:2.5rem;line-height:1;flex-shrink:0" aria-hidden="true">2</div>
+                <div>
+                    <h2>Acesse o sistema</h2>
+                    <p class="mt-1">
+                        Abra o site no celular ou computador. Você também pode escanear
+                        o QR Code fixado no posto com a câmera do seu celular.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cartao mt-2">
+            <div style="display:flex;gap:1.25rem;align-items:flex-start">
+                <div style="font-size:2.5rem;line-height:1;flex-shrink:0" aria-hidden="true">3</div>
+                <div>
+                    <h2>Faça login</h2>
+                    <p class="mt-1">
+                        Na tela de login, informe seu CPF, sua data de nascimento e a senha recebida.
+                        No primeiro acesso, você precisará criar uma nova senha pessoal.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cartao mt-2">
+            <div style="display:flex;gap:1.25rem;align-items:flex-start">
+                <div style="font-size:2.5rem;line-height:1;flex-shrink:0" aria-hidden="true">4</div>
+                <div>
+                    <h2>Escolha o horário</h2>
+                    <p class="mt-1">
+                        Toque em "Agendar Consulta". Filtre por especialidade ou médico se quiser.
+                        Os horários disponíveis aparecerão em cartões. Toque no horário desejado
+                        e confirme o agendamento.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cartao mt-2">
+            <div style="display:flex;gap:1.25rem;align-items:flex-start">
+                <div style="font-size:2.5rem;line-height:1;flex-shrink:0" aria-hidden="true">5</div>
+                <div>
+                    <h2>Guarde o protocolo</h2>
+                    <p class="mt-1">
+                        Após confirmar, você receberá um número de protocolo.
+                        Guarde esse número. Ele serve para consultar ou cancelar seu agendamento.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cartao mt-2">
+            <div style="display:flex;gap:1.25rem;align-items:flex-start">
+                <div style="font-size:2.5rem;line-height:1;flex-shrink:0" aria-hidden="true">6</div>
+                <div>
+                    <h2>Cancele se precisar</h2>
+                    <p class="mt-1">
+                        Se não puder comparecer, acesse "Meu Agendamento" e cancele sua consulta.
+                        Isso libera o horário para outro paciente.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cartao mt-3" style="background:var(--azul-claro);border-color:var(--azul)">
+            <h2>Atendimento com prioridade</h2>
+            <p class="mt-1">
+                Idosos com 60 anos ou mais, pessoas com deficiência, gestantes
+                e pacientes com indicação médica têm acesso a horários reservados.
+                Informe sua situação ao se cadastrar no posto.
+            </p>
+        </div>
+
+        <div class="cartao mt-3 texto-centro">
+            <p>Precisa de ajuda? Ligue ou vá pessoalmente ao posto.</p>
+            <a href="/feedback.html" class="btn btn-primario mt-2">Dar minha opinião sobre o sistema</a>
+        </div>
+
+    </main>
+
+    <button class="btn-audio" id="btn-audio" aria-label="Ativar leitura em voz alta">
+        Ouvir página
+    </button>
+
+    <script src="/js/speech.js"></script>
+    <script src="/js/main.js"></script>
+
+</body>
+
+</html>

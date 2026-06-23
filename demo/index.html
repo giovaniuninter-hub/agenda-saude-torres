@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambiente de Demonstração — AgendaSaude</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="cabecalho" role="banner">
+    <a href="/index.html" class="cabecalho-logo">AgendaSaude</a>
+    <nav class="cabecalho-nav" aria-label="Menu principal">
+        <a href="/index.html">Site principal</a>
+        <a href="/guia.html">Como Usar</a>
+    </nav>
+</header>
+
+<main class="conteudo" id="conteudo-principal">
+
+    <div class="alerta alerta-aviso mb-3">
+        <strong>Ambiente de demonstração.</strong>
+        Os dados criados aqui são fictícios e expiram em 3 dias automaticamente.
+        Nenhum agendamento real será gerado.
+    </div>
+
+    <h1>Experimente o sistema</h1>
+    <p class="mt-1 mb-3">
+        Crie uma conta de teste e simule um agendamento de consulta.
+        Não é necessário nenhum dado real — use qualquer CPF de 11 dígitos.
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem">
+
+        <!-- Criar paciente de teste -->
+        <div class="cartao">
+            <h2>1. Criar paciente de teste</h2>
+            <p class="mt-1 mb-2">Preencha os dados fictícios para gerar acesso de paciente.</p>
+
+            <div id="alerta-criar" role="alert" aria-live="assertive"></div>
+            <div id="bloco-cred" class="oculto alerta alerta-sucesso mb-2"></div>
+
+            <form id="form-demo" novalidate>
+                <div class="campo">
+                    <label for="d-nome">Nome</label>
+                    <input type="text" id="d-nome" placeholder="Ex: Maria da Silva" required>
+                </div>
+                <div class="campo">
+                    <label for="d-cpf">CPF (qualquer 11 dígitos)</label>
+                    <input type="text" id="d-cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required>
+                </div>
+                <div class="campo">
+                    <label for="d-nascimento">Data de nascimento</label>
+                    <input type="date" id="d-nascimento" required>
+                </div>
+                <div class="campo">
+                    <label for="d-telefone">Telefone</label>
+                    <input type="tel" id="d-telefone" inputmode="numeric" maxlength="15" placeholder="(51) 99999-9999" required>
+                </div>
+                <div class="campo">
+                    <label for="d-perfil">Perfil</label>
+                    <select id="d-perfil">
+                        <option value="geral">Público Geral</option>
+                        <option value="idoso">Idoso (60+)</option>
+                        <option value="deficiente">Pessoa com Deficiência</option>
+                        <option value="gestante">Gestante</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primario btn-bloco" id="btn-criar-demo">
+                    Criar conta de teste
+                </button>
+            </form>
+        </div>
+
+        <!-- Credenciais prontas -->
+        <div class="cartao">
+            <h2>Ou use uma conta pré-existente</h2>
+            <p class="mt-1 mb-2">Dados permanentes para testes rápidos:</p>
+
+            <div style="display:flex;flex-direction:column;gap:1rem">
+                <div style="border:1px solid var(--cinza-borda);border-radius:var(--radius);padding:1rem">
+                    <p><strong>Sebastião Ramos Teixeira</strong> — Idoso</p>
+                    <p class="mt-1" style="font-size:0.9rem">CPF: 741.852.963-00</p>
+                    <p style="font-size:0.9rem">Nasc.: 30/06/1952</p>
+                    <p style="font-size:0.9rem">Senha: Teste@2024</p>
+                    <a href="/login.html" class="btn btn-primario mt-2" style="font-size:0.9rem;min-height:38px;padding:0.5rem 1rem">
+                        Ir para login
+                    </a>
+                </div>
+                <div style="border:1px solid var(--cinza-borda);border-radius:var(--radius);padding:1rem">
+                    <p><strong>Beatriz Carvalho Mendes</strong> — Gestante</p>
+                    <p class="mt-1" style="font-size:0.9rem">CPF: 963.741.852-00</p>
+                    <p style="font-size:0.9rem">Nasc.: 22/03/2001</p>
+                    <p style="font-size:0.9rem">Senha: Teste@2024</p>
+                    <a href="/login.html" class="btn btn-primario mt-2" style="font-size:0.9rem;min-height:38px;padding:0.5rem 1rem">
+                        Ir para login
+                    </a>
+                </div>
+                <div style="border:1px solid var(--cinza-borda);border-radius:var(--radius);padding:1rem">
+                    <p><strong>Admin do posto</strong></p>
+                    <p class="mt-1" style="font-size:0.9rem">Usuário: admin</p>
+                    <p style="font-size:0.9rem">Senha: Posto@2024</p>
+                    <a href="/admin/" class="btn btn-secundario mt-2" style="font-size:0.9rem;min-height:38px;padding:0.5rem 1rem">
+                        Ir para admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<button class="btn-audio" id="btn-audio" aria-label="Ativar leitura em voz alta">
+    Ouvir página
+</button>
+
+<script src="/js/speech.js"></script>
+<script src="/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        mascaraCPF(document.getElementById('d-cpf'));
+        mascaraTelefone(document.getElementById('d-telefone'));
+
+        document.getElementById('form-demo').addEventListener('submit', async e => {
+            e.preventDefault();
+            const alerta = document.getElementById('alerta-criar');
+            const btn    = document.getElementById('btn-criar-demo');
+            limparAlerta(alerta);
+            btn.disabled = true;
+
+            const res = await API.post('/pacientes.php?acao=criar-demo', {
+                nome:            document.getElementById('d-nome').value,
+                cpf:             document.getElementById('d-cpf').value,
+                data_nascimento: document.getElementById('d-nascimento').value,
+                telefone:        document.getElementById('d-telefone').value,
+                perfil:          document.getElementById('d-perfil').value,
+            });
+
+            btn.disabled = false;
+
+            if (!res.ok) { exibirAlerta(alerta, res.erro); return; }
+
+            const bloco = document.getElementById('bloco-cred');
+            const expira = new Date(res.dados.expira_em).toLocaleDateString('pt-BR');
+            bloco.innerHTML = `
+                Conta criada com sucesso! Expira em: <strong>${expira}</strong><br>
+                <strong>CPF:</strong> ${res.dados.cpf}<br>
+                <strong>Senha provisória:</strong> ${res.dados.senha_provisoria}<br><br>
+                <a href="/login.html" class="btn btn-primario" style="font-size:0.9rem;min-height:38px;padding:0.5rem 1rem">
+                    Ir para login
+                </a>`;
+            bloco.classList.remove('oculto');
+            document.getElementById('form-demo').style.display = 'none';
+        });
+    });
+</script>
+
+</body>
+</html>

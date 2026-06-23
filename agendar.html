@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendar Consulta — AgendaSaude</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="cabecalho" role="banner">
+    <a href="/index.html" class="cabecalho-logo">AgendaSaude</a>
+    <nav class="cabecalho-nav" aria-label="Menu principal">
+        <a href="/agendar.html" aria-current="page">Agendar</a>
+        <a href="/meu-agendamento.html">Meu Agendamento</a>
+        <a href="/guia.html">Como Usar</a>
+        <a href="#" id="link-sair">Sair</a>
+    </nav>
+</header>
+
+<main class="conteudo" id="conteudo-principal">
+
+    <h1>Agendar Consulta</h1>
+    <p class="mt-1 mb-3">Selecione a especialidade e o médico, depois escolha um horário disponível.</p>
+
+    <div class="cartao">
+        <div class="filtros">
+            <div class="campo">
+                <label for="filtro-especialidade">Especialidade</label>
+                <select id="filtro-especialidade" aria-label="Filtrar por especialidade">
+                    <option value="">Todas as especialidades</option>
+                </select>
+            </div>
+            <div class="campo">
+                <label for="filtro-medico">Médico</label>
+                <select id="filtro-medico" aria-label="Filtrar por médico">
+                    <option value="">Todos os médicos</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="alerta-agendamento" role="alert" aria-live="assertive"></div>
+
+        <div id="filtro-datas"></div>
+
+        <div id="grade-horarios" aria-live="polite" aria-label="Lista de horários disponíveis">
+            <p>Carregando horários...</p>
+        </div>
+
+        <div class="mt-3">
+            <button class="btn btn-primario btn-grande"
+                    id="btn-agendar"
+                    disabled
+                    aria-label="Confirmar agendamento no horário selecionado">
+                Confirmar Agendamento
+            </button>
+        </div>
+    </div>
+
+</main>
+
+<div class="barra-confirmar" id="barra-confirmar" role="region" aria-label="Horário selecionado">
+    <div class="barra-confirmar-info">
+        <strong id="barra-hora"></strong>
+        <span id="barra-detalhe"></span>
+    </div>
+    <button class="btn btn-primario btn-grande"
+            id="btn-agendar-barra"
+            style="flex-shrink:0"
+            aria-label="Confirmar agendamento">
+        Confirmar Agendamento
+    </button>
+</div>
+
+<button class="btn-audio" id="btn-audio" aria-label="Ativar leitura em voz alta">
+    Ouvir página
+</button>
+
+<script src="/js/speech.js"></script>
+<script src="/js/main.js"></script>
+<script src="/js/agendamento.js"></script>
+<script>
+    document.getElementById('link-sair').addEventListener('click', async e => {
+        e.preventDefault();
+        await API.post('/auth.php?acao=logout', {});
+        window.location.href = '/login.html';
+    });
+</script>
+
+</body>
+</html>

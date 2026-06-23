@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda — AgendaSaude Admin</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="cabecalho" role="banner">
+    <span class="cabecalho-logo">AgendaSaude Admin</span>
+    <nav class="cabecalho-nav" aria-label="Menu administrativo">
+        <a href="/admin/dashboard.html">Dashboard</a>
+        <a href="/admin/pacientes.html">Pacientes</a>
+        <a href="/admin/horarios.html" aria-current="page">Agenda</a>
+        <a href="#" id="link-sair">Sair</a>
+    </nav>
+</header>
+
+<main class="conteudo-largo" id="conteudo-principal">
+
+    <h1 class="mb-3">Agenda dos médicos</h1>
+
+    <div class="cartao mb-3">
+        <div class="campo" style="margin-bottom:0">
+            <label for="sel-medico">Selecione o médico</label>
+            <select id="sel-medico" aria-label="Escolher médico para ver agenda">
+                <option value="">— Selecione —</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="alerta-horarios" role="alert" aria-live="assertive"></div>
+
+    <div class="cartao">
+        <div id="tabela-horarios" class="tabela-container">
+            <p>Selecione um médico para ver os horários.</p>
+        </div>
+    </div>
+
+</main>
+
+<script src="/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const sessao = await verificarSessao('sistema');
+        if (!sessao) return;
+
+        const resMed = await API.get('/horarios.php?acao=medicos');
+        if (resMed.ok) {
+            const sel = document.getElementById('sel-medico');
+            resMed.dados.forEach(m => {
+                sel.insertAdjacentHTML('beforeend',
+                    `<option value="${m.id}">${m.nome} — ${m.especialidade}</option>`);
+            });
+        }
+
+        document.getElementById('sel-medico').addEventListener('change', async e => {
+            const id = e.target.value;
+            if (!id) return;
+            await carregarAgenda(id);
+        });
+    });
+
+    async function carregarAgenda(medicoId) {
+        const el  = document.getElementById('tabela-horarios');
+        const alertaEl = document.getElementById('alerta-horarios');
+        limparAlerta(alertaEl);
+        el.innerHTML = '<p>Carregando...</p>';
+
+        const res = await API.get('/horarios.php?acao=agenda&medico_id=' + medicoId);
+        if (!res.ok) { exibirAlerta(alertaEl, res.erro); el.innerHTML = ''; return; }
+
+        if (!res.dados.length) {
+            el.innerHTML = '<p>Nenhum horário nos próximos 14 dias para este médico.</p>';
+            return;
+        }
+
+        let html = '<table><thead><tr><th>Data</th><th>Hora</th><th>Especialidade</th><th>Situação</th><th>Paciente</th><th>Protocolo</th><th></th></tr></thead><tbody>';
+        res.dados.forEach(h => {
+            const [data, hora] = h.data_hora.split(' ');
+
+            let situacao;
+            if (!h.disponivel) {
+                situacao = '<span class="tag tag-cancelado">Ocupado</span>';
+            } else if (h.reservado_prioritario) {
+                situacao = '<span class="tag tag-prioridade">Prioritário</span>';
+            } else {
+                situacao = '<span class="tag tag-confirmado">Livre</span>';
+            }
+
+            const remBtn = h.disponivel
+                ? `<button class="btn btn-perigo" style="min-height:30px;padding:0.2rem 0.6rem;font-size:0.8rem"
+                           onclick="removerHorario(${h.id})" aria-label="Remover horário ${hora}">
+                       Remover
+                   </button>`
+                : '';
+            html += `<tr>
+                <td style="white-space:nowrap">${formatarData(data)}</td>
+                <td>${hora.substring(0, 5)}</td>
+                <td>${h.especialidade}</td>
+                <td>${situacao}</td>
+                <td>${h.paciente || '—'}</td>
+                <td>${h.protocolo ? '<code>' + h.protocolo + '</code>' : '—'}</td>
+                <td>${remBtn}</td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        el.innerHTML = html;
+    }
+
+    async function removerHorario(id) {
+        if (!confirm('Remover este horário disponível?')) return;
+        const alertaEl = document.getElementById('alerta-horarios');
+        const res = await API.del('/horarios.php?acao=remover&id=' + id);
+        if (!res.ok) { exibirAlerta(alertaEl, res.erro); return; }
+        exibirAlerta(alertaEl, 'Horário removido.', 'sucesso');
+        const medicoId = document.getElementById('sel-medico').value;
+        if (medicoId) await carregarAgenda(medicoId);
+    }
+
+    document.getElementById('link-sair').addEventListener('click', async e => {
+        e.preventDefault();
+        await API.post('/auth.php?acao=logout', {});
+        window.location.href = '/admin/index.html';
+    });
+</script>
+
+</body>
+</html>
